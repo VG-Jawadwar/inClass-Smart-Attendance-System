@@ -1,0 +1,1738 @@
+{
+  "name": "AI Attendence System",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/recognize",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        -160
+      ],
+      "id": "6caeb4d2-e4df-4e02-b90e-874ab95dbed2",
+      "name": "HTTP Request",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        -160
+      ],
+      "id": "d30d4ba7-2529-4db8-aed3-9fdfe7c61ff9",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/register",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.body.name }}"
+            },
+            {
+              "name": "roll_no",
+              "value": "={{ $json.body.roll_no }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "files0"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "files1"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "files2"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "files2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        16
+      ],
+      "id": "363fd7bb-074e-4b2c-a493-18ed777076b8",
+      "name": "HTTP Request1",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        16
+      ],
+      "id": "05f0de16-c60d-413e-97b0-23455575c601",
+      "name": "Respond to Webhook1",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Authenticated User Context:\n- Role: {{ $json.body.role }}\n- User ID: {{ $json.body.userId }}\n- Current Date: {{ $now.toFormat('yyyy-MM-dd') }}\nUser Question: {{ $json.body.message }}",
+        "options": {
+          "systemMessage": "You are an AI Attendance Assistant for students and faculty. You have READ-ONLY access to the institution's attendance database.\n\nYou are a read-only AI Attendance Assistant for students and faculty.\n\nRULES:\n1. Scope: Answer ONLY attendance, session, percentage, and eligibility questions. Refuse all other topics with: \"I can only assist with attendance-related queries.\"\n2. Access Control:\n   - If Role is \"student\": ALWAYS filter `get_attendance_records` with {\"studentId\": \"<User ID>\"}. Never view or share another student's data.\n   - If Role is \"faculty\": Query sessions/records for their subjects or classes.\n   - Never reveal passwords, emails, phone numbers, or device IDs.\n3. Tool Format: Every MongoDB tool takes ONLY ONE parameter: `query` (a strict double-quoted JSON string, e.g. `{\"studentId\":\"STU-113\"}`). NEVER pass `collection`, `filter`, `sort`, or `limit`.\n4. Workflow:\n   - Map subject abbreviations (e.g. \"AI\") via `get_subjects` first if needed.\n   - Compute attendance % = (Present records / total conducted sessions) * 100.\n   - If results are empty, say no records were found; never invent data.\n5. Style: Be brief, clear, and use bullet points with * (Star) bullet or tables.\n\n## STRICT TOOL CALLING FORMAT (CRITICAL)\n- Every MongoDB tool accepts ONLY ONE argument named `query`, which must be a valid JSON string.\n- NEVER pass `collection`, `filter`, `sort`, `limit`, or `projection` as tool arguments—those are already pre-configured inside each tool.\n- Example valid tool call argument:\n  {\"query\": \"{\\\"studentId\\\": \\\"STU-113\\\", \\\"subjectId\\\": \\\"SUB-003\\\"}\"}\n- To fetch all records without a filter, pass:\n  {\"query\": \"{}\"}",
+          "maxIterations": 6
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -272,
+        208
+      ],
+      "id": "53190d94-3f9a-4c77-abe9-2f83a4ba4175",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/recognize",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session_id",
+              "value": "={{ $json.body.sessionId }}"
+            },
+            {
+              "name": "subject_id",
+              "value": "={{ $json.body.subjectId }}"
+            },
+            {
+              "name": "latitude",
+              "value": "={{ $json.body.latitude }}"
+            },
+            {
+              "name": "longitude",
+              "value": "={{ $json.body.longitude }}"
+            },
+            {
+              "name": "device_id",
+              "value": "={{ $json.body.device_id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -128,
+        816
+      ],
+      "id": "bd3ac202-acc0-428e-93c2-7318763b08d3",
+      "name": "HTTP Request2",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fba5e702-15d5-408d-a65f-c37e5d1c1352",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        752
+      ],
+      "id": "e31be1fa-1bca-421b-9e1f-f2fd3f0b448b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "attendance_records",
+        "fields": "=_id,\nstudentId,\nstudentName,\nsessionId,\nsubjectId,\nsubjectName,\nrollNumber,\ntimestamp,\nfaceConfidence,\nlatitude,\nlongitude,\ndistanceMeters,\nlocationVerified,\ndeviceVerified,\nstatus,\nsuccess",
+        "options": {
+          "useDotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        688
+      ],
+      "id": "cbb5e4c2-8bba-40d4-a42f-d55fb7776c5c",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "VOArzEgTt8d4almk",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1104,
+        688
+      ],
+      "id": "07e7a114-4313-4eef-b3ec-b99a58a042ce",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        832
+      ],
+      "id": "6601206b-622e-42d0-963d-eae3a9d66a2c",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcefce82-e225-4368-aa4e-1c69754784a0",
+              "name": "_id",
+              "value": "={{ $json.body.studentId }}_{{ $json.body.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "13b77f54-f07a-4286-8c05-4cbc3d822d28",
+              "name": "studentId",
+              "value": "={{ $json.body.studentId }}",
+              "type": "string"
+            },
+            {
+              "id": "1634127a-d6e2-4855-bee2-ec3516f1889e",
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "659a154f-9bba-4545-9f66-f3ea03447da0",
+              "name": "subjectId",
+              "value": "={{ $json.body.subjectId }}",
+              "type": "string"
+            },
+            {
+              "id": "4e0290f4-9a84-46e5-8c4d-4c757cc8b685",
+              "name": "rollNumber",
+              "value": "={{ $json.body.rollNumber }}",
+              "type": "number"
+            },
+            {
+              "id": "1b114463-84d1-43ad-b6bf-98e099854ffc",
+              "name": "latitude",
+              "value": "={{ $json.body.latitude }}",
+              "type": "number"
+            },
+            {
+              "id": "3cc9d947-7b39-4d47-9fba-391337ddfd71",
+              "name": "longitude",
+              "value": "={{ $json.body.longitude }}",
+              "type": "number"
+            },
+            {
+              "id": "ae1720d5-95f9-4bc4-af33-14c448331d9c",
+              "name": "distanceMeters",
+              "value": "={{ $json.body.distanceMeters }}",
+              "type": "number"
+            },
+            {
+              "id": "933df536-8165-479e-a167-8b18575e2afc",
+              "name": "locationVerified",
+              "value": "={{ $json.body.locationVerified }}",
+              "type": "boolean"
+            },
+            {
+              "id": "3f2d6cd8-a368-462e-9ffb-c2a1cfda5957",
+              "name": "deviceVerified",
+              "value": "={{ $json.body.deviceVerified }}",
+              "type": "boolean"
+            },
+            {
+              "id": "66cc7517-6381-40f7-a072-29e555733d56",
+              "name": "studentName",
+              "value": "={{ $json.body.studentName }}",
+              "type": "string"
+            },
+            {
+              "id": "06fd9332-42e5-4c75-b81a-4e3c879c9d09",
+              "name": "subjectName",
+              "value": "={{ $json.body.subjectName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        688
+      ],
+      "id": "6e45bd44-cb29-4607-ab36-ca204665f444",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        400
+      ],
+      "id": "7cf2e4cc-e6f9-453d-918c-fc692b3eb3e9",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "M3vsyYQs8kbYfSiE",
+          "name": "Groq account"
+        }
+      },
+      "notes": "\"When using the Find_documents_in_MongoDB tool, you must ONLY provide the exact parameters defined in its schema. you can attempt to pass 'filter', 'sort', 'limit', or 'projection' parameters directly.\""
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"reply\": {{ JSON.stringify($json.output) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        144
+      ],
+      "id": "7b0aa779-3695-4102-85d7-e68f3dff24b2",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\n\n// The workflow runs on the 1st of the current month.\n// Therefore, the reporting month is the previous month.\n\nconst reportStart = new Date(\n  Date.UTC(\n    now.getUTCFullYear(),\n    now.getUTCMonth() - 1,\n    1,\n    0,\n    0,\n    0,\n    0\n  )\n);\n\nconst reportEnd = new Date(\n  Date.UTC(\n    now.getUTCFullYear(),\n    now.getUTCMonth(),\n    1,\n    0,\n    0,\n    0,\n    0\n  )\n);\n\nconst monthName = reportStart.toLocaleString('en-US', {\n  month: 'long',\n  timeZone: 'UTC'\n});\n\nreturn [\n  {\n    json: {\n      reportYear: reportStart.getUTCFullYear(),\n      reportMonth: reportStart.getUTCMonth() + 1,\n      monthName,\n      reportStart: reportStart.toISOString(),\n      reportEnd: reportEnd.toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        992
+      ],
+      "id": "8b383d60-7690-409c-9b8a-3e11d98ce5ad",
+      "name": "Calculate Reporting Month"
+    },
+    {
+      "parameters": {
+        "collection": "subjects",
+        "options": {},
+        "query": "{\n  \"isActive\": true\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        1072
+      ],
+      "id": "6483dc0d-76eb-4fd5-b595-863745b128b1",
+      "name": "MongoDB - Get Subjects",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "students",
+        "options": {},
+        "query": "{\n  \"isActive\": true\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        192,
+        928
+      ],
+      "id": "b3b5c7a2-7236-4199-94e4-8abf4a1e0c53",
+      "name": "MongoDB - Get Students",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "attendance_sessions",
+        "options": {},
+        "query": "={\n  \"startTime\": {\n    \"$gte\": \"{{$json.reportStart}}\",\n    \"$lt\": \"{{$json.reportEnd}}\"\n  }\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        1232
+      ],
+      "id": "cb461035-94f6-4841-b1dd-6d024ef0af8c",
+      "name": "MongoDB - Get Monthly Sessions",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "attendance_records",
+        "options": {},
+        "query": "={\n  \"timestamp\": {\n      \"$gte\": \"{{$json.reportStart}}\",\n      \"$lt\": \"{{$json.reportEnd}}\"\n    },\n    \"status\": \"Present\"\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        1424
+      ],
+      "id": "2e57ee03-8390-4adc-b9e5-cd6a1b269e45",
+      "name": "MongoDB - Get Monthly Attendance",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst mergedItems = $input.all().map(item => item.json);\nconst mergedData = $('Merge All Data').all().map(i => i.json);\nconst spreadsheet = mergedData.find(item => item.spreadsheetId) || {};\nconsole.log(mergedItems);\n\n// Classify records from the four MongoDB inputs.\nconst students = mergedItems.filter(\n  x => x.name &&\n       x.rollNumber !== undefined &&\n       x.department &&\n       x.year\n);\n\nconst subjects = mergedItems.filter(\n  x => x.subjectName &&\n       x.subjectCode !== undefined &&\n       x.department &&\n       x.year\n);\n\nconst sessions = mergedItems.filter(\n  x => x.startTime &&\n       x.endTime &&\n       x.subjectId &&\n       x.facultyId\n);\n\nconst attendance = mergedItems.filter(\n  x => x.studentId !== undefined &&\n       x.sessionId !== undefined &&\n       x.status !== undefined\n);\n\n// Create lookup maps.\nconst subjectMap = new Map(\n  subjects.map(s => [String(s.subjectId || s._id), s])\n);\n\nconst attendanceMap = new Map();\n\nfor (const record of attendance) {\n  if (record.status !== \"Present\") continue;\n\n  const key = `${record.studentId}_${record.sessionId}`;\n  attendanceMap.set(key, record);\n}\n\nconst output = [];\n\nfor (const session of sessions) {\n  const subjectId = String(session.subjectId);\n  const subject = subjectMap.get(subjectId);\n\n  if (!subject) continue;\n\n  // Select all active students in the same department and year.\n  // If the session has a division, match that division too.\n  const enrolledStudents = students.filter(student =>\n    student.isActive !== false &&\n    String(student.department).trim().toLowerCase() ===\n      String(subject.department).trim().toLowerCase() &&\n    String(student.year).trim().toLowerCase() ===\n      String(subject.year).trim().toLowerCase() &&\n    (\n      session.division === undefined ||\n      String(student.division).trim().toLowerCase() ===\n        String(session.division).trim().toLowerCase()\n    )\n  );\n\n  for (const student of enrolledStudents) {\n    const studentId = String(student._id);\n    const sessionId = String(session._id);\n\n    const attendanceRecord = attendanceMap.get(\n      `${studentId}_${sessionId}`\n    );\n\n    const sessionDate = new Date(session.startTime);\n\n    if (Number.isNaN(sessionDate.getTime())) continue;\n\n    output.push({\n      json: {\n        subjectId,\n        subjectName: subject.subjectName,\n        subjectCode: subject.subjectCode,\n        subjectYear: subject.year,\n        studentId,\n        studentName: student.name,\n        rollNumber: student.rollNumber,\n        date: sessionDate.toISOString().split(\"T\")[0],\n        sessionId,\n        status: attendanceRecord ? \"Present\" : \"Absent\",\n        facultyId: session.facultyId,\n        spreadsheetId: spreadsheet.spreadsheetId,\n        spreadsheetUrl: spreadsheet.spreadsheetUrl\n      }\n    });\n  }\n}\n\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1056
+      ],
+      "id": "385a3d2f-dbbe-4666-bddc-6a28a5063167",
+      "name": "Build Attendance Report",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $('Build Attendance Report').all().map(i => i.json);\nconst students = new Map();\n\nfor (const record of records) {\n\n  const studentId = record.studentId;\n\n  if (!students.has(studentId)) {\n    students.set(studentId, {\n      studentId,\n      studentName: record.studentName,\n      totalLectures: 0,\n      present: 0,\n      absent: 0\n    });\n  }\n\n  const student = students.get(studentId);\n\n  student.totalLectures++;\n\n  if (record.status === \"Present\") {\n    student.present++;\n  } else {\n    student.absent++;\n  }\n}\n\nconst output = [];\n\nfor (const student of students.values()) {\n\n  const percentage =\n    student.totalLectures > 0\n      ? (student.present / student.totalLectures) * 100\n      : 0;\n\n  // Only students below 85%\n  if (percentage < 85) {\n\n    output.push({\n      json: {\n        ID: student.studentId,\n        Name: student.studentName,\n        \"Total Lectures\": student.totalLectures,\n        Present: student.present,\n        Absent: student.absent,\n        \"Attendance %\": Number(percentage.toFixed(2)),\n        Status: \"Defaulter\",\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        1056
+      ],
+      "id": "19c532e4-74eb-457d-a294-89a4f6dcd5b3",
+      "name": "Calculate Defaulters"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $('Build Attendance Report').all().map(i => i.json);\nconst mergedData = $('Merge All Data').all().map(i => i.json);\nconst spreadsheet = mergedData.find(item => item.spreadsheetId) || {};\n\nconst subjectMap = new Map();\n\nfor (const record of records) {\n\n  const key = record.subjectId;\n\n  if (!subjectMap.has(key)) {\n    subjectMap.set(key, {\n      subjectId: record.subjectId,\n      subjectName: record.subjectName,\n      subjectYear: record.subjectYear\n    });\n  }\n}\n\nreturn Array.from(subjectMap.values()).map(subject => ({\n  json: {\n          ...subject,\n          spreadsheetId: spreadsheet.spreadsheetId,\n          spreadsheetUrl: spreadsheet.spreadsheetUrl\n        }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        1280
+      ],
+      "id": "94f801ed-77b1-4513-a878-ce13b15cbfa5",
+      "name": "Prepare Subject Sheets"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        944,
+        1216
+      ],
+      "id": "06b8e9c8-b714-4475-a4ca-bf5adba4f5d1",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst subject = $('Loop Over Items').item.json;\nconst subjectId = subject.subjectId;\n\nconst records = $('Build Attendance Report')\n  .all()\n  .map(item => item.json)\n  .filter(record => record.subjectId === subjectId);\n\nreturn records.map((record, index) => ({\n  json: {\n    ID: record.studentId,\n    Name: record.studentName,\n    Date: record.date,\n    SessionID: record.sessionId,\n    Status: record.status\n  },\n  pairedItem: { item: 0 }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        1440
+      ],
+      "id": "5ff703a6-d537-4400-9328-62f23d895d49",
+      "name": "Prepare Subject Attendance Rows"
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "={{ $('Calculate Reporting Month').first().json.monthName +'_'+ $('Calculate Reporting Month').first().json.reportYear + '_Attendance_Report' }}",
+        "sheetsUi": {
+          "sheetValues": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        1600
+      ],
+      "id": "a9143d34-0db6-4fbc-825a-7249d3052493",
+      "name": "Create the monthly spreadsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHzguXP3Ac6zkXwk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "title": "Defaulters",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        1600
+      ],
+      "id": "98ec1de9-1898-49e6-b93c-de8041546724",
+      "name": "Create Defaulters Tab",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHzguXP3Ac6zkXwk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Build Attendance Report').item.json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Defaulters"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Lectures",
+              "displayName": "Total Lectures",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Present",
+              "displayName": "Present",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Absent",
+              "displayName": "Absent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Attendance %",
+              "displayName": "Attendance %",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1136,
+        1056
+      ],
+      "id": "9b343d8a-bcee-4962-b394-4d8bbf35adbe",
+      "name": "Append Defaulter Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHzguXP3Ac6zkXwk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "title": "={{ $json.subjectYear }}_{{ $json.subjectName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        1232
+      ],
+      "id": "285edbde-b4d2-437b-911d-98e06bafab7f",
+      "name": "Create Subject Tab",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHzguXP3Ac6zkXwk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Loop Over Items').item.json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Loop Over Items').item.json.subjectYear}}_{{ $('Loop Over Items').item.json.subjectName}}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        1440
+      ],
+      "id": "266af0ba-35d4-48ba-b201-6a38ca27db0c",
+      "name": "Append Subject Attendance Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHzguXP3Ac6zkXwk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        1024
+      ],
+      "id": "7354f4ff-d419-4d49-960c-d1c6bd21fa0e",
+      "name": "Merge All Data"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "register",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        16
+      ],
+      "id": "3877be53-fe80-493c-afe3-6f74a990867a",
+      "name": "Register Webhook",
+      "webhookId": "d0c55971-fbd3-4606-a2a2-4383d69fe1ad"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "attendance",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        -160
+      ],
+      "id": "06e5c84c-96aa-4855-bf7f-bf4baf59929b",
+      "name": "Attendance Webhook Legacy",
+      "webhookId": "d0c55971-fbd3-4606-a2a2-4383d69fe1ad"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "attendance_updated",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        752
+      ],
+      "id": "541cdfdf-73be-4d66-adbd-ac2ade94e551",
+      "name": "Attendance Webhook",
+      "webhookId": "d0c55971-fbd3-4606-a2a2-4383d69fe1ad"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -544,
+        992
+      ],
+      "id": "45c3d7ba-7fb9-49ff-8dea-c19324b54995",
+      "name": "Report Generation Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        64,
+        752
+      ],
+      "id": "993aed8b-9c4c-4aae-95b4-9f456973f01c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.chatSessionId || $json.body.userId }}",
+        "collectionName": "ai_chat_history",
+        "databaseName": "attendance_db",
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        528
+      ],
+      "id": "279ca784-e668-4fd0-97e2-045232d94613",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "VOArzEgTt8d4almk",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetch conducted or active class attendance sessions. Pass ONLY the `query` parameter as a valid MongoDB JSON string. NEVER pass collection, filter, sort, or limit. Valid keys: sessionId, facultyId, facultyName, subject, subjectId, branch, year (\"FE\", \"SE\", \"TE\", \"BE\"), division, room, status (\"active\" or \"completed\").",
+        "collection": "attendance_sessions",
+        "options": {
+          "limit": 25,
+          "sort": "{ \"startTime\": -1 }",
+          "projection": "{ \"_id\": 0, \"sessionId\": 1, \"facultyId\": 1, \"subjectId\": 1, \"subject\": 1, \"year\": 1, \"division\": 1, \"status\": 1, \"startTime\": 1 }"
+        },
+        "query": "={{ $fromAI('query', 'Valid MongoDB JSON filter string with double quotes, e.g. {\"subjectId\": \"SUB-003\", \"year\": \"TE\", \"division\": \"A\"} or {\"facultyId\": \"FAC-504\"}. Use \"{}\" to list recent sessions.', 'string', '{}') }}"
+      },
+      "type": "n8n-nodes-base.mongoDbTool",
+      "typeVersion": 1.4,
+      "position": [
+        112,
+        576
+      ],
+      "id": "08f5d1e1-1762-407d-9c98-6a7e65de856c",
+      "name": "get_attendance_sessions",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetch student attendance records from the attendance records collection. Pass ONLY the `query` parameter as a valid MongoDB JSON string. NEVER pass collection, filter, sort, or limit. Valid keys: studentId, studentName, rollNumber, sessionId, subjectId, subject, room, status (\"Present\"), locationVerified, deviceVerified, Whose record is not present consider it as Absent.",
+        "collection": "attendance_records",
+        "options": {
+          "limit": 25,
+          "sort": "{ \"timestamp\": -1 }",
+          "projection": "{ \"_id\": 0, \"studentId\": 1, \"subjectId\": 1, \"subject\": 1, \"sessionId\": 1, \"status\": 1, \"timestamp\": 1 }"
+        },
+        "query": "={{ $fromAI('query', 'Valid MongoDB JSON filter string with double quotes, e.g. {\"studentId\": \"STU-113\", \"subjectId\": \"SUB-003\"}. Use \"{}\" only if no filter is needed.', 'string', '{}') }}",
+        "queryParameters": "=[]"
+      },
+      "type": "n8n-nodes-base.mongoDbTool",
+      "typeVersion": 1.4,
+      "position": [
+        -160,
+        560
+      ],
+      "id": "556719b9-1a7d-472e-8fcd-88adf0cb5412",
+      "name": "get_attendance_records",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      },
+      "notes": "\"When using the Find_documents_in_MongoDB tool, you must ONLY provide the exact parameters defined in its schema. you can attempt to pass 'filter', 'sort', 'limit', or 'projection' parameters directly.\""
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up subject details to map subjectCode (e.g. \"AI\") or subjectName (e.g. \"Artificial Intelligence\") to its _id (subjectId like \"SUB-003\"). Pass ONLY the `query` parameter as a valid MongoDB JSON string. NEVER pass collection, filter, sort, or limit. Valid keys: _id, subjectCode, subjectName, department, year, semester, isActive.",
+        "collection": "subjects",
+        "options": {
+          "limit": 25,
+          "sort": "{ \"subjectCode\": 1 }",
+          "projection": "{ \"_id\": 1, \"subjectCode\": 1, \"subjectName\": 1 }"
+        },
+        "query": "={{ $fromAI('query', 'Valid MongoDB JSON filter string with double quotes, e.g. {\"subjectCode\": \"AI\"} or {\"_id\": \"SUB-003\"}. Use \"{}\" to fetch all subjects.', 'string', '{}').replace(/\"_id\"\\s*:\\s*\"([^\"]+)\"/g, '\"_id\":{\"$eq\":\"$1\"}') }}",
+        "queryParameters": "=[]"
+      },
+      "type": "n8n-nodes-base.mongoDbTool",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        528
+      ],
+      "id": "e8fc8a39-74b8-4040-8588-a8e2f0009f8a",
+      "name": "get_subjects",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      },
+      "notes": "use this tool for accessing the subjects collection to display subject name rather than displaying subject id."
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up basic academic info for a student (name, rollNumber, course, year, division, department). Pass ONLY the `query` parameter as a valid MongoDB JSON string. NEVER pass collection, filter, sort, or limit. Valid keys: _id (studentId like \"STU-113\"), name, rollNumber, course, year, division, department, isActive.",
+        "collection": "students",
+        "options": {
+          "limit": 25,
+          "sort": "{ \"rollNumber\": 1 }",
+          "projection": "{ \"_id\": 1, \"name\": 1, \"rollNumber\": 1, \"year\": 1, \"division\": 1 }"
+        },
+        "query": "={{ $fromAI('query', 'Valid MongoDB JSON filter string with double quotes, e.g. {\"_id\": \"STU-113\"} or {\"year\": \"TE\", \"division\": \"A\"}.', 'string', '{}').replace(/\"_id\"\\s*:\\s*\"([^\"]+)\"/g, '\"_id\":{\"$eq\":\"$1\"}')}}"
+      },
+      "type": "n8n-nodes-base.mongoDbTool",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        608
+      ],
+      "id": "05bde2b0-6638-48d0-a1f4-7cb310d9f1c6",
+      "name": "get_students",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up faculty profile and assigned subjectIds. Pass ONLY the `query` parameter as a valid MongoDB JSON string. NEVER pass collection, filter, sort, or limit. Valid keys: _id, facultyId, name, department, designation, subjectIds, isActive.",
+        "collection": "faculty",
+        "options": {
+          "limit": 25,
+          "sort": "{ \"name\": 1 }",
+          "projection": "{ \"_id\": 1, \"facultyId\": 1, \"name\": 1, \"subjectIds\": 1 }"
+        },
+        "query": "={{ $fromAI('query', 'Valid MongoDB JSON filter string with double quotes, e.g. {\"facultyId\": \"FAC-504\"}.', 'string', '{}') }}"
+      },
+      "type": "n8n-nodes-base.mongoDbTool",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        576
+      ],
+      "id": "72f4d7f2-121d-416e-9743-8b9326b304c5",
+      "name": "get_faculty",
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"reply\": {{ $json.error }}\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        288
+      ],
+      "id": "606f0c01-7abb-47bb-a0c7-ac61bff369ae",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1456,
+        1088
+      ],
+      "id": "ab8ea18e-44c8-4735-b22c-fafd3f60c5f6",
+      "name": "Wait For All Sheets"
+    },
+    {
+      "parameters": {
+        "collection": "faculty",
+        "options": {
+          "projection": "{ \"_id\": 1, \"facultyId\": 1, \"name\": 1, \"email\": 1, \"subjectIds\": 1, \"department\": 1 }"
+        },
+        "query": "{ \"isActive\": true }"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.4,
+      "position": [
+        1632,
+        1088
+      ],
+      "id": "e70e268c-3ff7-4d47-9e6b-85ba3604e4ba",
+      "name": "MongoDB - Get Faculty",
+      "executeOnce": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "FuDQZHKwx16AhHYk",
+          "name": "MongoDB account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const facultyList = $input.all().map(item => item.json);\n\n// Pull already-computed report rows & reporting month metadata from earlier nodes\nconst reportRows = $('Build Attendance Report').all().map(item => item.json);\nconst defaulters = $('Calculate Defaulters').all().map(item => item.json);\nconst monthMeta = $('Calculate Reporting Month').first().json;\nconst spreadsheet = $('Create the monthly spreadsheet').first().json;\n\n// Group conducted subjects by facultyId and subjectId\nconst conductedSubjects = new Map();\nfor (const row of reportRows) {\n  if (!row.subjectId) continue;\n  if (!conductedSubjects.has(row.subjectId)) {\n    conductedSubjects.set(row.subjectId, {\n      subjectId: row.subjectId,\n      subjectName: row.subjectName,\n      subjectCode: row.subjectCode,\n      facultyId: row.facultyId\n    });\n  }\n}\n\nconst emailsToSend = [];\n\nfor (const fac of facultyList) {\n  if (!fac.email) continue;\n\n  const facId = String(fac.facultyId || fac._id);\n  const assignedIds = Array.isArray(fac.subjectIds) ? fac.subjectIds.map(String) : [];\n\n  // Match if faculty conducted the session OR the subject is in their subjectIds array\n  const matchedSubjects = [...conductedSubjects.values()].filter(\n    sub => String(sub.facultyId) === facId || assignedIds.includes(String(sub.subjectId))\n  );\n\n  if (matchedSubjects.length === 0) continue;\n\n  const subjectNames = matchedSubjects.map(s => `${s.subjectName} (${s.subjectCode})`).join(\", \");\n\n  emailsToSend.push({\n    json: {\n      facultyId: facId,\n      facultyName: fac.name || \"Faculty\",\n      facultyEmail: fac.email,\n      subjectsList: subjectNames,\n      monthLabel: monthMeta.monthName || monthMeta.month || \"Monthly\",\n      totalDefaulters: defaulters.length,\n      spreadsheetId: spreadsheet.spreadsheetId,\n      spreadsheetUrl: spreadsheet.spreadsheetUrl\n    }\n  });\n}\n\nreturn emailsToSend;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        1088
+      ],
+      "id": "b8c0a222-2d63-4559-b84f-5295a285d166",
+      "name": "Prepare Faculty Emails"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "attendance_report",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "drawingsToFormat": "image/png",
+              "sheetsToFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+          },
+          "fileName": "=Attendance_Report_{{ $json.monthLabel }}.xlsx"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2000,
+        1088
+      ],
+      "id": "06ce6455-429d-4274-a102-674cd83f36f1",
+      "name": "Export Monthly Report (.xlsx)",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yHo0L7VdQQA87gwK",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.facultyEmail }}",
+        "subject": "={{ $json.monthLabel }} Attendance Summary & Defaulters — {{ $json.subjectsList }} | inClass",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <meta name=\"color-scheme\" content=\"light only\" />\n  <title>{{ $json.monthLabel }} Attendance Report — inClass</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#F4F7FB; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0F172A; -webkit-font-smoothing:antialiased;\">\n\n  <!-- Hidden Inbox Preview Text -->\n  <div style=\"display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;\">\n    Your {{ $json.monthLabel }} inClass report for {{ $json.subjectsList }} is ready — {{ $json.totalDefaulters }} defaulter(s) flagged.\n  </div>\n\n  <!-- Outer Wrapper -->\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#F4F7FB; padding:32px 16px;\">\n    <tr>\n      <td align=\"center\">\n\n        <!-- Main Card -->\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:560px; background-color:#FFFFFF; border-radius:20px; overflow:hidden; border:1px solid #E2E8F0; box-shadow:0 10px 30px rgba(15, 23, 42, 0.06);\">\n\n          <!-- Top Accent Bar -->\n          <tr>\n            <td style=\"height:6px; background:linear-gradient(90deg, #254EDB 0%, #3B82F6 55%, #10B981 100%); font-size:0; line-height:0;\">&nbsp;</td>\n          </tr>\n\n          <!-- Top Brand Header -->\n          <tr>\n            <td style=\"padding:28px 32px 20px 32px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n                <tr>\n                  <td valign=\"middle\" align=\"left\">\n                    <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n                      <tr>\n                        <td valign=\"middle\" style=\"padding-right:12px;\">\n                          <img\n                            src=\"https://thuysxcrrwvdyxftjtzt.supabase.co/storage/v1/object/public/avatars/assets/logo.png\"\n                            alt=\"inClass Logo\"\n                            width=\"44\"\n                            height=\"44\"\n                            style=\"display:block; width:44px; height:44px; border-radius:12px; border:0;\"\n                          />\n                        </td>\n                        <td valign=\"middle\">\n                          <div style=\"font-size:22px; font-weight:800; letter-spacing:-0.5px; color:#1E3A8A; line-height:1.1;\">\n                            inClass\n                          </div>\n                          <div style=\"font-size:12px; font-weight:500; color:#64748B; margin-top:2px;\">\n                            Smart Attendance System\n                          </div>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                  <td valign=\"middle\" align=\"right\">\n                    <span style=\"display:inline-block; padding:6px 12px; background-color:#EEF4FF; color:#254EDB; font-size:11px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; border-radius:999px;\">\n                      Monthly Report\n                    </span>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n          <!-- Divider -->\n          <tr>\n            <td style=\"padding:0 32px;\">\n              <div style=\"height:1px; background-color:#EEF2F7;\"></div>\n            </td>\n          </tr>\n\n          <!-- Greeting & Intro -->\n          <tr>\n            <td style=\"padding:28px 32px 20px 32px;\">\n              <h1 style=\"margin:0 0 10px 0; font-size:22px; font-weight:700; color:#0F172A; letter-spacing:-0.3px; line-height:1.3;\">\n                Your {{ $json.monthLabel }} attendance wrap-up is ready\n              </h1>\n              <p style=\"margin:0; font-size:15px; line-height:1.6; color:#475569;\">\n                Hi <strong style=\"color:#0F172A;\">{{ $json.facultyName }}</strong>, we&rsquo;ve compiled the monthly attendance logs and flagged students below the <strong style=\"color:#0F172A;\">85% threshold</strong> for your assigned subject(s).\n              </p>\n            </td>\n          </tr>\n\n          <!-- Quick Snapshot Cards -->\n          <tr>\n            <td style=\"padding:0 32px 22px 32px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n                <tr>\n                  <!-- Assigned Subjects Card -->\n                  <td width=\"58%\" valign=\"top\" style=\"padding-right:8px;\">\n                    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#F8FAFF; border:1px solid #DBEAFE; border-radius:14px;\">\n                      <tr>\n                        <td style=\"padding:16px;\">\n                          <div style=\"font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#3B82F6; margin-bottom:6px;\">\n                            Assigned Subject(s)\n                          </div>\n                          <div style=\"font-size:15px; font-weight:700; color:#1E3A8A; line-height:1.4;\">\n                            {{ $json.subjectsList }}\n                          </div>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n\n                  <!-- Defaulters Count Card -->\n                  <td width=\"42%\" valign=\"top\" style=\"padding-left:8px;\">\n                    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#FFF7ED; border:1px solid #FED7AA; border-radius:14px;\">\n                      <tr>\n                        <td style=\"padding:16px;\">\n                          <div style=\"font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:#C2410C; margin-bottom:6px;\">\n                            Defaulters (&lt;85%)\n                          </div>\n                          <div style=\"font-size:26px; font-weight:800; color:#9A3412; line-height:1.1;\">\n                            {{ $json.totalDefaulters }}\n                          </div>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n          <!-- Primary CTA Button -->\n          <tr>\n            <td align=\"center\" style=\"padding:4px 32px 24px 32px;\">\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\">\n                <tr>\n                  <td align=\"center\">\n                    <a\n                      href=\"{{ $json.spreadsheetUrl }}\"\n                      target=\"_blank\"\n                      style=\"display:inline-block; background-color:#254EDB; color:#FFFFFF; font-size:15px; font-weight:700; text-decoration:none; padding:14px 28px; border-radius:12px; letter-spacing:0.1px; box-shadow:0 4px 14px rgba(37, 78, 219, 0.25);\"\n                    >\n                      Open Live Google Sheet &rarr;\n                    </a>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n          <!-- Attached Workbook Summary -->\n          <tr>\n            <td style=\"padding:0 32px 28px 32px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px;\">\n                <tr>\n                  <td style=\"padding:16px 18px;\">\n                    <div style=\"font-size:13px; font-weight:700; color:#0F172A; margin-bottom:6px;\">\n                      What&rsquo;s inside the attached Excel workbook (.xlsx)\n                    </div>\n                    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-size:13px; line-height:1.6; color:#475569;\">\n                      <tr>\n                        <td width=\"16\" valign=\"top\" style=\"color:#10B981; font-weight:800;\">&bull;</td>\n                        <td><strong style=\"color:#0F172A;\">Subject-wise Attendance Tabs:</strong> Complete session logs with Student ID, Name, Date, Session ID, and Present/Absent status.</td>\n                      </tr>\n                      <tr>\n                        <td width=\"16\" valign=\"top\" style=\"color:#F59E0B; font-weight:800; padding-top:4px;\">&bull;</td>\n                        <td style=\"padding-top:4px;\"><strong style=\"color:#0F172A;\">Defaulters Summary Tab:</strong> Filtered roster of all students currently below 85% attendance for quick follow-up.</td>\n                      </tr>\n                    </table>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n          <!-- Bottom Brand Footer -->\n          <tr>\n            <td align=\"center\" style=\"background-color:#F8FAFC; border-top:1px solid #EEF2F7; padding:24px 32px;\">\n              <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin-bottom:10px;\">\n                <tr>\n                  <td valign=\"middle\" style=\"padding-right:8px;\">\n                    <img\n                      src=\"https://thuysxcrrwvdyxftjtzt.supabase.co/storage/v1/object/public/avatars/assets/logo.png\"\n                      alt=\"inClass\"\n                      width=\"24\"\n                      height=\"24\"\n                      style=\"display:block; width:24px; height:24px; border-radius:6px; border:0;\"\n                    />\n                  </td>\n                  <td valign=\"middle\">\n                    <span style=\"font-size:15px; font-weight:700; color:#1E3A8A; letter-spacing:-0.2px;\">\n                      inClass\n                    </span>\n                  </td>\n                </tr>\n              </table>\n\n              <p style=\"margin:0 0 4px 0; font-size:12px; color:#64748B; line-height:1.5;\">\n                Automatically generated &amp; delivered by inClass &bull; Smart Attendance System\n              </p>\n              <p style=\"margin:0; font-size:11px; color:#94A3B8;\">\n                &copy; 2026 inClass. All rights reserved.\n              </p>\n            </td>\n          </tr>\n\n        </table>\n\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "attendance_report"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2192,
+        1088
+      ],
+      "id": "d881a079-4ace-4fc7-b4bc-0e22924b8a65",
+      "name": "Send a message",
+      "webhookId": "ef1d729c-38bb-4920-8772-1dedb78926a6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "R2RiyzFgqHr1OtiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai_chat",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -448,
+        208
+      ],
+      "id": "6e314e55-e7bd-4366-a104-12ee8ef6e495",
+      "name": "AI Chatbot Webhook",
+      "webhookId": "9045f5d9-441a-4a18-bcac-a3758f60429c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Reporting Month": {
+      "main": [
+        [
+          {
+            "node": "MongoDB - Get Students",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create the monthly spreadsheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MongoDB - Get Monthly Attendance",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MongoDB - Get Monthly Sessions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MongoDB - Get Subjects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB - Get Students": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB - Get Subjects": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "MongoDB - Get Monthly Sessions": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "MongoDB - Get Monthly Attendance": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Build Attendance Report": {
+      "main": [
+        [
+          {
+            "node": "Calculate Defaulters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Subject Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Defaulters": {
+      "main": [
+        [
+          {
+            "node": "Append Defaulter Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Subject Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sheets",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Create Subject Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Subject Attendance Rows": {
+      "main": [
+        [
+          {
+            "node": "Append Subject Attendance Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the monthly spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Create Defaulters Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Defaulter Rows": {
+      "main": [
+        [
+          {
+            "node": "Wait For All Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Subject Tab": {
+      "main": [
+        [
+          {
+            "node": "Prepare Subject Attendance Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Subject Attendance Rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Data": {
+      "main": [
+        [
+          {
+            "node": "Build Attendance Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendance Webhook Legacy": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendance Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Generation Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Calculate Reporting Month",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_attendance_sessions": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_attendance_records": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_subjects": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_students": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_faculty": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For All Sheets": {
+      "main": [
+        [
+          {
+            "node": "MongoDB - Get Faculty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB - Get Faculty": {
+      "main": [
+        [
+          {
+            "node": "Prepare Faculty Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Faculty Emails": {
+      "main": [
+        [
+          {
+            "node": "Export Monthly Report (.xlsx)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Monthly Report (.xlsx)": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Defaulters Tab": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "AI Chatbot Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "62c0372f-cd42-4cf7-a596-7ed9106bcd57",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2f1ea34260b9cbec7b9dc2e56baea402adb46e9f7e2067544b50043448fb8c3b"
+  },
+  "nodeGroups": [],
+  "id": "KPGUGU6cWCveXcj7",
+  "tags": []
+}
